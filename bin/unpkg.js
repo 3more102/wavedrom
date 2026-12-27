@@ -6,6 +6,7 @@
 // global-name output in a UMD shim through banner/footer.
 
 const esbuild = require('esbuild');
+const browserPackageVersion = require('./browser-package-version.js');
 const pkg = require('../package.json');
 
 const name = 'wavedrom';
@@ -27,13 +28,14 @@ const umdBanner =
 
 const umdFooter = 'return ' + name + ';}));';
 
-esbuild.buildSync({
+esbuild.build({
     entryPoints: ['./lib/index.js'],
     bundle: true,
     format: 'iife',
     globalName: name,
     minify,
+    plugins: [browserPackageVersion],
     banner: {js: header + '\n' + umdBanner},
     footer: {js: umdFooter},
     outfile: minify ? 'wavedrom.unpkg.min.js' : 'wavedrom.unpkg.js'
-});
+}).catch(() => { process.exitCode = 1; });
