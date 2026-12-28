@@ -100,6 +100,24 @@ describe('signal', function () {
         )).to.be.an('array');
         done();
     });
+    it('preserves crop and tick configuration when rendering the same source twice', function () {
+        const source = {
+            signal: [{ name: 'clk', wave: 'p.......' }],
+            config: { hbounds: [1.25, 4.25] },
+            head: { tick: 0, tock: 10 },
+            foot: { tick: 20, tock: 30 }
+        };
+        const original = JSON.parse(JSON.stringify(source));
+        const first = onml.stringify(renderAny(0, source, waveSkin));
+        const second = onml.stringify(renderAny(0, source, waveSkin));
+
+        expect(first).to.include('<text x="0" y="-5">1</text>');
+        expect(first).to.include('<text x="20" y="-5">11</text>');
+        expect(first).to.include('<text x="0" y="45">21</text>');
+        expect(first).to.include('<text x="20" y="45">31</text>');
+        expect(source).to.deep.equal(original);
+        expect(second).to.equal(first);
+    });
     it('skins', function (done) {
         var allSkins = Object.assign({}, waveSkin, darkSkin, narrowSkin, narrowerSkin, narrowererSkin, lowkeySkin);
         var darkBefore = JSON.stringify(darkSkin.dark);
